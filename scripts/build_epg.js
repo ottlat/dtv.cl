@@ -19,8 +19,8 @@ function renderProgramme(p) {
     '  </programme>';
 }
 function extractPrevious(xml) {
-  const channels = xml.match(/<channel id="directv\\.cl\\.[^"]+">[\\s\\S]*?<\\/channel>/g) || [];
-  const programmes = xml.match(/<programme\\b(?=[^>]*\\bchannel="directv\\.cl\\.[^"]+")[^>]*>[\\s\\S]*?<\\/programme>/g) || [];
+  const channels = xml.match(/<channel id="directv\.cl\.[^"]+">[\s\S]*?<\/channel>/g) || [];
+  const programmes = xml.match(/<programme\b(?=[^>]*\bchannel="directv\.cl\.[^"]+")[^>]*>[\s\S]*?<\/programme>/g) || [];
   if (channels.length < 50 || programmes.length < 500) {
     throw new Error("La guía anterior no contiene una cobertura DIRECTV Chile suficiente.");
   }
@@ -53,8 +53,8 @@ try {
 }
 const channelIds = new Set([...channelXml.matchAll(/<channel id="([^"]+)">/g)].map(m => m[1]));
 if ([...channelIds].some(id => !id.startsWith(PREFIX))) throw new Error("Se detectó un ID ajeno a DIRECTV Chile.");
-const programmeRows = [...programmeXml.matchAll(/<programme\\b([^>]*)>/g)].map(m => {
-  const attr = name => m[1].match(new RegExp("\\\\b" + name + '="([^"]+)"'))?.[1];
+const programmeRows = [...programmeXml.matchAll(/<programme\b([^>]*)>/g)].map(m => {
+  const attr = name => m[1].match(new RegExp("\\b" + name + '="([^"]+)"'))?.[1];
   return { channel: attr("channel"), start: attr("start"), stop: attr("stop") };
 });
 if (programmeRows.length < 500 || programmeRows.some(p => !p.channel?.startsWith(PREFIX) || !channelIds.has(p.channel) || !p.start || !p.stop || p.stop <= p.start)) {
